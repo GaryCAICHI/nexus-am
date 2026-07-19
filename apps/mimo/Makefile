@@ -254,9 +254,8 @@ ifneq ($(MIMO_EQ2_EXPERIMENTAL_PROFILE),0)
 $(error This export contains only frozen winners; MIMO_EQ2_EXPERIMENTAL_PROFILE must remain 0)
 endif
 
-# Frozen EQ4 builds use the exact signed-off software profile. Historical
-# candidate switches remain available only to archived source, never to the
-# current EQ4 build.
+# Frozen EQ4 builds use the exact signed-off software profile. Candidate
+# switches are disabled in this maintained export and cannot alter the build.
 MIMO_EQ4_PROFILE_MANIFEST_eq_zf_4x4_scalar := $(CURDIR)/config/profiles/eq_zf_4x4-scalar.mk
 MIMO_EQ4_PROFILE_MANIFEST_eq_zf_4x4_rvv := $(CURDIR)/config/profiles/eq_zf_4x4-rvv.mk
 MIMO_EQ4_PROFILE_MANIFEST_eq_zf_4x4_ext := $(CURDIR)/config/profiles/eq_zf_4x4-ext.mk
@@ -284,8 +283,8 @@ override MIMO_EQ4_FROZEN_PROFILE := none
 endif
 
 # Frozen EQ2 builds use one accepted software profile per kernel/backend.
-# Historical candidate switches remain in archived evidence, but cannot alter
-# the current mainline build.
+# Candidate switches are disabled in this maintained export and cannot alter
+# the mainline build.
 MIMO_EQ2_PROFILE_MANIFEST_eq_zf_2x2_scalar := $(CURDIR)/config/profiles/eq_zf_2x2-scalar.mk
 MIMO_EQ2_PROFILE_MANIFEST_eq_zf_2x2_rvv := $(CURDIR)/config/profiles/eq_zf_2x2-rvv.mk
 MIMO_EQ2_PROFILE_MANIFEST_eq_zf_2x2_ext := $(CURDIR)/config/profiles/eq_zf_2x2-ext.mk
