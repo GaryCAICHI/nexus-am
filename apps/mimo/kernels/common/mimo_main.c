@@ -550,14 +550,14 @@ static void quality_update_det_range(const mimo_c16_t h[MIMO_N2 * MIMO_N2])
 }
 #endif
 
-static mimo_c16_t tx_symbol(size_t site, int tx)
+static __attribute__((unused)) mimo_c16_t tx_symbol(size_t site, int tx)
 {
     const int16_t r = (int16_t)(5200 + centered_value(site, 23 + tx, tx, 1500));
     const int16_t i = (int16_t)(-3600 + centered_value(site, 31 + tx, tx + 5, 1200));
     return mimo_make_c16(r, i);
 }
 
-static mimo_c16_t channel_value(int n, size_t site, int rx, int tx)
+static __attribute__((unused)) mimo_c16_t channel_value(int n, size_t site, int rx, int tx)
 {
     if (rx == tx) {
         const int16_t r = (int16_t)(19000 + centered_value(site, 3 + rx, tx, 350));
@@ -830,7 +830,7 @@ static void fill_inputs(void)
 #endif
 }
 
-static int32_t checksum_c16(const mimo_c16_t *x, size_t count)
+static __attribute__((unused)) int32_t checksum_c16(const mimo_c16_t *x, size_t count)
 {
     uint32_t s = 2166136261u;
 

@@ -149,6 +149,8 @@ CFLAGS   += $(FFT_MODE_CFLAGS)
 CFLAGS   += $(FFT_HPM_ENABLE_CFLAGS)
 CFLAGS   += $(FFT_HPM_CFLAGS)
 CFLAGS   += $(FFT_APP_CFLAGS)
+# Point-specific exports retain static helpers for other supported sizes.
+CFLAGS   += -Wno-error=unused-function -Wno-error=unused-variable
 CFLAGS   += $(FFT_KERNEL_FLAGS)
 
 tidy:

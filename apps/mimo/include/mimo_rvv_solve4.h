@@ -1415,7 +1415,8 @@ static MIMO_ALWAYS_INLINE void mimo_rvv_zf4_schur_rvv_solve_vec_q15(
     mimo_rvv_solve4_store_x(x_block, 3, x3r, x3i, x_stride, vl);
 }
 
-static MIMO_NOINLINE void mimo_rvv_zf4_schur_rvv_solve_soa_q15(
+#if MIMO_USE_RVV_ZF4_SCHUR_RVV_SOLVE
+static MIMO_NOINLINE __attribute__((unused)) void mimo_rvv_zf4_schur_rvv_solve_soa_q15(
     const mimo_site4_soa4_t *restrict work,
     mimo_c16_t *restrict x_block)
 {
@@ -1525,9 +1526,10 @@ static MIMO_NOINLINE void mimo_rvv_zf4_schur_rvv_solve_soa_q15(
     mimo_rvv_solve4_store_x(x_block, 2, x2r, x2i, x_stride, vl);
     mimo_rvv_solve4_store_x(x_block, 3, x3r, x3i, x_stride, vl);
 }
+#endif
 
 #if MIMO_USE_RVV_MMSE4_SCHUR_RVV_SOLVE
-static MIMO_NOINLINE void mimo_rvv_mmse4_schur_rvv_solve_soa_q15(
+static MIMO_NOINLINE __attribute__((unused)) void mimo_rvv_mmse4_schur_rvv_solve_soa_q15(
     const mimo_site4_soa4_t *restrict work,
     mimo_c16_t *restrict x_block)
 {

@@ -8142,6 +8142,11 @@ void mimo_solve_normal4_site4_upper_i16_schur_zf_rvv_i32_q15(
 #endif
 
 #if MIMO_USE_EXT_MMSE4_RVV_I32_BINV_REUSE
+    /* The coefficient-reuse path does not consume the three per-solve
+     * truncation selectors computed for the alternative implementation. */
+    (void)trunc_w0;
+    (void)trunc_w1;
+    (void)trunc_y;
     const vint32m1_t inv00 = zf4_inv2_coeff_q13_i32(a11r, b_scale, vl);
     const vint32m1_t inv01r = __riscv_vrsub_vx_i32m1(
         zf4_inv2_coeff_q13_i32(a01r, b_scale, vl), 0, vl);
