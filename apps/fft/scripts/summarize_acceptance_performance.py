@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 from pathlib import Path
 
 
@@ -13,15 +14,27 @@ def main() -> None:
     parser.add_argument("--matrix", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--threshold", type=float, default=30.0)
+    parser.add_argument(
+        "--expected-configurations",
+        type=int,
+        default=14,
+        help="number of point/direction pairs expected in the input matrix",
+    )
     args = parser.parse_args()
 
-    cycles: dict[tuple[int, int], dict[str, int]] = {}
+    cycles: dict[tuple[int, int], dict[str, float]] = {}
     with args.matrix.open(encoding="utf-8", newline="") as stream:
         for row in csv.DictReader(stream, delimiter="\t"):
             if row["status"] != "PASS":
                 raise SystemExit(f"FFT配置未通过: {row}")
             key = (int(row["points"]), int(row["idft"]))
-            cycles.setdefault(key, {})[row["impl"]] = int(row["cycle"])
+            result_path = Path(row["child_root"]) / "official" / "result.json"
+            result = json.loads(result_path.read_text(encoding="utf-8"))
+            repeat = int(result["roi"]["repeat"])
+            total_cycle = int(result["roi"]["cycle"])
+            if repeat <= 0:
+                raise SystemExit(f"FFT配置repeat非法: {row}")
+            cycles.setdefault(key, {})[row["impl"]] = total_cycle / repeat
 
     failures = 0
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -48,11 +61,21 @@ def main() -> None:
             status = "PASS" if reduction >= args.threshold else "FAIL"
             failures += status == "FAIL"
             writer.writerow(
-                [points, "IDFT" if idft else "DFT", rvv, ext, f"{reduction:.2f}", status]
+                [
+                    points,
+                    "IDFT" if idft else "DFT",
+                    f"{rvv:.3f}".rstrip("0").rstrip("."),
+                    f"{ext:.3f}".rstrip("0").rstrip("."),
+                    f"{reduction:.2f}",
+                    status,
+                ]
             )
 
-    if len(cycles) != 14:
-        raise SystemExit(f"FFT性能矩阵数量错误: expected=14 actual={len(cycles)}")
+    if len(cycles) != args.expected_configurations:
+        raise SystemExit(
+            "FFT性能矩阵数量错误: "
+            f"expected={args.expected_configurations} actual={len(cycles)}"
+        )
     if failures:
         raise SystemExit(f"FFT性能阈值失败: {failures}项低于{args.threshold:.2f}%")
     print(
