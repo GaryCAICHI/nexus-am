@@ -787,7 +787,7 @@ asm_symbol_refs() {
     index($0, needle) { in_symbol = 1; next }
     in_symbol && /^[[:xdigit:]]+ <[^.][^>]*>:/ { in_symbol = 0 }
     in_symbol { print }
-  ' "${asm_path}" | rg -F -q "<${callee}>"
+  ' "${asm_path}" | grep -F -q "<${callee}>"
 }
 
 collect_hard_div_symbols() {

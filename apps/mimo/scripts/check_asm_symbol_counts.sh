@@ -172,7 +172,11 @@ count_regex() {
   local pattern=$1
   local tmp_count
   tmp_count=$(mktemp)
-  rg -o -- "${pattern}" "${tmp_symbol}" > "${tmp_count}" || true
+  if command -v rg >/dev/null 2>&1; then
+    rg -o -- "${pattern}" "${tmp_symbol}" > "${tmp_count}" || true
+  else
+    grep -Eo -- "${pattern}" "${tmp_symbol}" > "${tmp_count}" || true
+  fi
   wc -l < "${tmp_count}" | tr -d ' '
   rm -f "${tmp_count}"
 }
@@ -180,7 +184,11 @@ count_regex() {
 count_lines() {
   local pattern=$1
   local count
-  count=$(rg -c -- "${pattern}" "${tmp_symbol}" || true)
+  if command -v rg >/dev/null 2>&1; then
+    count=$(rg -c -- "${pattern}" "${tmp_symbol}" || true)
+  else
+    count=$(grep -Ec -- "${pattern}" "${tmp_symbol}" || true)
+  fi
   if [[ -z "${count}" ]]; then
     count=0
   fi
@@ -465,7 +473,7 @@ if [[ "${expect_ext_site4_v3}" -eq 1 ]]; then
   expect_eq vse16_v "${vse16}" 0
   expect_eq lh "${lh}" 0
 
-  if rg -q '<mimo_ext_dot4_sites_store_conj_q15>:' "${asm_path}"; then
+  if grep -q '<mimo_ext_dot4_sites_store_conj_q15>:' "${asm_path}"; then
     echo "EXPECT_FAIL helper_symbol: mimo_ext_dot4_sites_store_conj_q15 is present" >&2
     failed=1
   fi
